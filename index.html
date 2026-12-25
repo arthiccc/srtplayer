@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>srtplayer</title>
     <script src="wavesurfer.min.js"></script>
+    <script>try { if (localStorage.theme === 'gray') document.documentElement.className = 'gray'; } catch (e) {}</script>
     <style>
         @font-face {
             font-family: 'Geist Mono';
@@ -201,6 +202,27 @@
                 transition-duration: 0.01ms !important;
             }
         }
+        /* arrives from the blog without a hard cut, then looks like it always did */
+        :root { --from: #c4c0b6; }
+        :root.gray { --from: #b3b3af; }
+        @media (prefers-reduced-motion: no-preference) {
+            @view-transition { navigation: auto; }
+            h1 { width: fit-content; view-transition-name: title; }
+            h1 + .dim { width: fit-content; view-transition-name: tag; }
+            #player { view-transition-name: player; }
+            ::view-transition { background: #fff; animation: vt-paper 0.75s ease both; }
+            @keyframes vt-paper { from { background: var(--from); } }
+            ::view-transition-image-pair(*) { isolation: auto; }
+            ::view-transition-old(*), ::view-transition-new(*) { mix-blend-mode: normal; }
+            ::view-transition-old(root) { animation: vt-out 0.22s ease both; }
+            ::view-transition-new(root) { animation: vt-in 0.45s 0.3s ease both; }
+            ::view-transition-group(*) { animation-duration: 0.65s; animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); }
+            ::view-transition-old(title), ::view-transition-new(title), ::view-transition-old(tag), ::view-transition-new(tag) { width: auto; height: 100%; }
+            ::view-transition-old(title), ::view-transition-old(tag), ::view-transition-old(player) { animation: vt-out 0.35s ease both; }
+            ::view-transition-new(title), ::view-transition-new(tag), ::view-transition-new(player) { animation: vt-in 0.35s 0.08s ease both; }
+            @keyframes vt-out { to { opacity: 0; } }
+            @keyframes vt-in { from { opacity: 0; } }
+        }
     </style>
 </head>
 <body>
@@ -223,6 +245,7 @@
         </div>
 
         <h2>[player]</h2>
+        <div id="player">
         <div class="waveform-wrap">
             <div id="waveform"></div>
             <div class="waveform-hover-time" id="waveform-hover-time" aria-hidden="true"></div>
@@ -243,6 +266,7 @@
                 </div>
             </div>
             <span class="dim" id="time-display">00:00 / 00:00</span>
+        </div>
         </div>
         <p class="dim" id="status">select files to begin</p>
 
