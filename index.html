@@ -6,6 +6,21 @@
     <title>srtplayer</title>
     <script src="wavesurfer.min.js"></script>
     <script>try { if (localStorage.theme === 'gray') document.documentElement.className = 'gray'; } catch (e) {}</script>
+    <script>
+        // coming from the blog in a browser that didn't blend the two pages: fade in instead
+        (function () {
+            var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+            var fromBlog = document.referrer.indexOf(location.origin + '/') === 0 &&
+                /(srtplayer|gcolab-whisper)\.html/.test(document.referrer);
+            if (!fromBlog || (nav && nav.type !== 'navigate')) { return; }
+            function arrive() { document.documentElement.classList.add('arrive'); }
+            if ('onpagereveal' in window) {
+                addEventListener('pagereveal', function (e) { if (!e.viewTransition) { arrive(); } });
+            } else {
+                arrive();
+            }
+        })();
+    </script>
     <style>
         @font-face {
             font-family: 'Geist Mono';
@@ -205,6 +220,11 @@
         /* arrives from the blog without a hard cut, then looks like it always did */
         :root { --from: #c4c0b6; }
         :root.gray { --from: #b3b3af; }
+        /* only colors and opacity, nothing moves */
+        .arrive body { animation: arrive-paper 0.8s ease both !important; }
+        .arrive main { animation: arrive-in 0.55s 0.2s ease both !important; }
+        @keyframes arrive-paper { from { background: var(--from); } }
+        @keyframes arrive-in { from { opacity: 0; } }
         @media (prefers-reduced-motion: no-preference) {
             @view-transition { navigation: auto; }
             h1 { width: fit-content; view-transition-name: title; }
